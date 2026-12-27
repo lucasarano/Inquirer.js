@@ -41,4 +41,32 @@ describe('checkbox (zh)', () => {
     await expect(answer).resolves.toEqual(['1']);
     expect(screen.getScreen()).toMatchInlineSnapshot(`"✔ 请选择 选项一"`);
   });
+
+  it('shows the localized error when a number key lands on a disabled choice', async () => {
+    const answer = checkbox({
+      message: '请选择',
+      choices: [...choices, { name: '选项四', value: '4', disabled: true }],
+    });
+    screen.keypress('4');
+    expect(screen.getScreen()).toContain('该选项已被禁用，无法切换选中状态。');
+
+    // The prompt stays usable: a valid toggle goes through after the error.
+    screen.keypress('3');
+    screen.keypress('enter');
+    await expect(answer).resolves.toEqual(['3']);
+  });
+
+  it('lets the theme override the localized disabled error', async () => {
+    const answer = checkbox({
+      message: '请选择',
+      choices: [...choices, { name: '选项四', value: '4', disabled: true }],
+      theme: { i18n: { disabledError: '不行' } },
+    });
+    screen.keypress('4');
+    expect(screen.getScreen()).toContain('不行');
+
+    screen.keypress('3');
+    screen.keypress('enter');
+    await expect(answer).resolves.toEqual(['3']);
+  });
 });

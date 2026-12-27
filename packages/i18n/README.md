@@ -119,6 +119,8 @@ const deLocale: Locale = {
     helpSubmit: 'Bestätigen',
     helpAll: 'Alle',
     helpInvert: 'Umkehren',
+    disabledError:
+      'Diese Option ist deaktiviert und kann nicht an- oder abgewählt werden.',
   },
   search: { helpNavigate: 'Navigieren', helpSelect: 'Auswählen' },
   rawlist: {

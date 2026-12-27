@@ -163,6 +163,8 @@ describe('auto locale detection', () => {
           helpSubmit: 'senden',
           helpAll: 'alle',
           helpInvert: 'invertieren',
+          disabledError:
+            'Diese Option ist deaktiviert und kann nicht an- oder abgewählt werden.',
         },
         search: { helpNavigate: 'navigieren', helpSelect: 'wählen' },
         rawlist: {
