@@ -1,4 +1,5 @@
 import { describe, it, expect, expectTypeOf, vi, afterEach } from 'vitest';
+import { styleText } from 'node:util';
 import { render } from '@inquirer/testing';
 import { ValidationError } from '@inquirer/core';
 import select, { Separator } from '../src/index.ts';
@@ -961,6 +962,29 @@ describe('select prompt', () => {
     events.keypress('enter');
     vi.runAllTimers();
     await expect(answer).resolves.toEqual('US');
+  });
+
+  it('searches choice names that contain color codes', async () => {
+    vi.stubEnv('FORCE_COLOR', '1');
+    const { answer, events, getScreen } = await render(select, {
+      message: 'Select an action',
+      choices: [
+        { name: styleText('green', 'Keep'), value: 'keep' },
+        { name: styleText('red', 'Delete'), value: 'delete' },
+      ],
+    });
+
+    events.type('d');
+    expect(getScreen()).toMatchInlineSnapshot(`
+      "? Select an action
+        Keep
+      ❯ Delete
+
+      ↑↓ navigate • ⏎ select"
+    `);
+
+    events.keypress('enter');
+    await expect(answer).resolves.toEqual('delete');
   });
 
   it.each(['left', 'right', 'home', 'end', 'pageup', 'pagedown', 'delete', 'escape'])(

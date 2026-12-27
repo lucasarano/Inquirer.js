@@ -20,7 +20,7 @@ import { useListPrompt } from '@inquirer/core/list';
 import type { Choice } from '@inquirer/core/list';
 import { cursorHide } from '@inquirer/ansi';
 import type { PartialDeep } from '@inquirer/type';
-import { styleText } from 'node:util';
+import { stripVTControlCharacters, styleText } from 'node:util';
 import figures from '@inquirer/figures';
 
 // Only treat the typed line as a numeric index when it's plain digits from
@@ -145,9 +145,11 @@ export default createPrompt(
         // An empty line matches every choice, so keys that type nothing
         // (left/right, home/end, page up/down, escape) must not search.
         const searchTerm = rl.line.toLowerCase();
+        // Match the name as displayed, without the color codes it may carry.
         const match = choices.find(
           (choice) =>
-            choice.isSelectable() && choice.name.toLowerCase().startsWith(searchTerm),
+            choice.isSelectable() &&
+            stripVTControlCharacters(choice.name).toLowerCase().startsWith(searchTerm),
         );
 
         match?.setActive();
