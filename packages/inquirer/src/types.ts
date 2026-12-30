@@ -111,6 +111,15 @@ export type AsyncGetterFunction<T, A extends Answers> = (
 
 type MaybeAsyncValue<T, A extends Answers> = T | AsyncGetterFunction<T, A>;
 
+// inquirer runs `validate` and `filter` through run-async, which calls them with
+// a `this` whose `async()` returns a callback to settle them with, the legacy
+// alternative to returning a promise.
+type AsyncCallbackThis<T, E = Error> = {
+  async: () => (
+    ...args: [error: null | undefined, value: T] | [error: E, value?: undefined]
+  ) => void;
+};
+
 /**
  * Allows to inject a custom question type into inquirer module.
  *
@@ -141,7 +150,11 @@ type ValidateWithAnswers<Q, A extends Answers> = Q extends { validate?: infer Va
         // Mapping over `Pick` keeps the prompt's `?` and `readonly` modifiers, so a
         // required `validate` stays required; an explicit `undefined` is kept too.
         [K in keyof Pick<Q, 'validate'>]:
-          | ((value: Value, answers: NoInfer<Partial<A>>) => Result)
+          | ((
+              this: AsyncCallbackThis<Awaited<Result>, Error | string>,
+              value: Value,
+              answers: NoInfer<Partial<A>>,
+            ) => Result)
           | Extract<Validate, undefined>;
       }
     : Q
@@ -155,11 +168,14 @@ export type Question<A extends Answers = Answers, Type extends string = string> 
   choices?: any;
   validate?:
     | ((
+        this: AsyncCallbackThis<boolean | string, Error | string>,
         value: any,
         answers: NoInfer<Partial<A>>,
       ) => boolean | string | Promise<boolean | string>)
     | undefined;
-  filter?: ((answer: any, answers: NoInfer<Partial<A>>) => any) | undefined;
+  filter?:
+    | ((this: AsyncCallbackThis<any>, answer: any, answers: NoInfer<Partial<A>>) => any)
+    | undefined;
   askAnswered?: boolean | undefined;
   when?: MaybeAsyncValue<boolean, A> | undefined;
 };
@@ -174,7 +190,7 @@ type QuestionWithGetters<
     type: Type;
     askAnswered?: boolean;
     when?: MaybeAsyncValue<boolean, A>;
-    filter?(input: any, answers: NoInfer<Partial<A>>): any;
+    filter?(this: AsyncCallbackThis<any>, input: any, answers: NoInfer<Partial<A>>): any;
     message: KeyValueOrAsyncGetterFunction<Q, 'message', A>;
     default?: KeyValueOrAsyncGetterFunction<Q, 'default', A>;
     choices?: KeyValueOrAsyncGetterFunction<Q, 'choices', A>;
@@ -260,7 +276,11 @@ export type PromptModulePublicQuestion<A extends Answers, Flat extends Answers =
   message: MaybeAsyncValue<string, A>;
   default?: unknown;
   choices?: unknown;
-  filter?: (input: any, answers: NoInfer<Partial<A>>) => any;
+  filter?: (
+    this: AsyncCallbackThis<any>,
+    input: any,
+    answers: NoInfer<Partial<A>>,
+  ) => any;
   askAnswered?: boolean;
   when?: MaybeAsyncValue<boolean, A>;
 } & Record<string, unknown>;

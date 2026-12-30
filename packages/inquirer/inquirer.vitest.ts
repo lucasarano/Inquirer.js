@@ -988,21 +988,16 @@ describe('promptModule(...)', () => {
   });
 
   it('should resolve a `filter` using the legacy this.async() callback', async () => {
-    const legacyFilter = function (
-      this: { async: () => (error: Error | null, value: string) => void },
-      value: string,
-    ) {
-      const done = this.async();
-      setTimeout(() => done(null, value.toUpperCase()), 5);
-    };
-
     const answers = await promptModule([
       {
         type: 'stub',
         name: 'name1',
         message: 'message',
         answer: 'bar',
-        filter: legacyFilter,
+        filter(value: string) {
+          const done = this.async();
+          setTimeout(() => done(null, value.toUpperCase()), 5);
+        },
       },
     ]);
 
@@ -1023,29 +1018,22 @@ describe('promptModule(...)', () => {
   });
 
   it('should support a `validate` using the legacy this.async() callback', async () => {
-    const legacyValidate = function (
-      this: { async: () => (error: string | null, value?: boolean) => void },
-      value: string,
-    ) {
-      const done = this.async();
-      setTimeout(() => {
-        if (value === '42') {
-          done(null, true);
-        } else {
-          done('You need to provide 42');
-        }
-      }, 5);
-    };
-
     const answers = promptModule([
-      /* oxlint-disable typescript/no-unsafe-type-assertion */
       {
         type: 'input',
         name: 'name1',
         message: 'message',
-        validate: legacyValidate,
-      } as any,
-      /* oxlint-enable typescript/no-unsafe-type-assertion */
+        validate(value) {
+          const done = this.async();
+          setTimeout(() => {
+            if (value === '42') {
+              done(null, true);
+            } else {
+              done('You need to provide 42');
+            }
+          }, 5);
+        },
+      },
     ]);
 
     await screen.next();
