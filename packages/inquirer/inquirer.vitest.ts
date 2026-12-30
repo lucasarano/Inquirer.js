@@ -2236,6 +2236,17 @@ describe('Non-TTY checks', () => {
     await expect(promise).rejects.toHaveProperty('isTtyError', true);
   });
 
+  it('Throw an exception when a built-in prompt runs in non-tty with skipTTYChecks: false', async () => {
+    const localPrompt = inquirer.createPromptModule({
+      input: new stream.PassThrough(),
+      output: new stream.PassThrough(),
+      skipTTYChecks: false,
+    });
+
+    const promise = localPrompt([{ type: 'input', name: 'q1', message: 'message' }]);
+    await expect(promise).rejects.toHaveProperty('isTtyError', true);
+  });
+
   it("Don't throw an exception when run in non-tty by default ", async () => {
     const localPrompt = createTestPromptModule();
 

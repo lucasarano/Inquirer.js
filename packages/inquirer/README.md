@@ -353,7 +353,7 @@ The `postfix` property is useful if you want to provide an extension.
 
 ### Use in Non-Interactive Environments
 
-`prompt()` requires that it is run in an interactive environment. (I.e. [One where `process.stdin.isTTY` is `true`](https://nodejs.org/docs/latest-v12.x/api/process.html#process_a_note_on_process_i_o)). If `prompt()` is invoked outside of such an environment, then `prompt()` will return a rejected promise with an error. For convenience, the error will have a `isTtyError` property to programmatically indicate the cause.
+`prompt()` requires that it is run in an interactive environment. (I.e. [One where `process.stdin.isTTY` is `true`](https://nodejs.org/docs/latest-v12.x/api/process.html#process_a_note_on_process_i_o)). To detect that case, create the prompt module with `inquirer.createPromptModule({ skipTTYChecks: false })`: if its `prompt()` is invoked outside of such an environment, then it will return a rejected promise with an error. For convenience, the error will have a `isTtyError` property to programmatically indicate the cause.
 
 <a name="reactive"></a>
 

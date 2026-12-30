@@ -202,10 +202,12 @@ class TTYError extends Error {
   isTtyError = true;
 }
 
-function setupReadlineOptions(opt: StreamOptions) {
+// Checked before every prompt: the built-in prompt functions don't go through
+// `setupReadlineOptions`.
+function assertTTY(opt: StreamOptions): void {
   // Inquirer 8.x:
   // opt.skipTTYChecks = opt.skipTTYChecks === undefined ? opt.input !== undefined : opt.skipTTYChecks;
-  opt.skipTTYChecks = opt.skipTTYChecks ?? true;
+  const skipTTYChecks = opt.skipTTYChecks ?? true;
 
   // Default `input` to stdin
   const input = opt.input ?? process.stdin;
@@ -213,11 +215,16 @@ function setupReadlineOptions(opt: StreamOptions) {
   // Check if prompt is being called in TTY environment
   // If it isn't return a failed promise
   // @ts-expect-error: ignore isTTY type error
-  if (!opt.skipTTYChecks && !input.isTTY) {
+  if (!skipTTYChecks && !input.isTTY) {
     throw new TTYError(
       'Prompts can not be meaningfully rendered in non-TTY environments',
     );
   }
+}
+
+function setupReadlineOptions(opt: StreamOptions) {
+  // Default `input` to stdin
+  const input = opt.input ?? process.stdin;
 
   // Add mute capabilities to the output
   const ms = new MuteStream();
@@ -487,6 +494,8 @@ export default class PromptsRunner<A extends Answers> {
             }
           })
       : prompt;
+
+    assertTTY(this.opt);
 
     const { filter = (value) => value } = question;
     const answer: unknown = await promptFn(question, { ...this.opt, signal });
